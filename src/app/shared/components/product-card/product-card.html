@@ -1,0 +1,66 @@
+@let p = product();
+<article class="card product-card group flex h-full flex-col overflow-hidden">
+  <div class="relative">
+    <a
+      [routerLink]="['/products', p.id]"
+      class="block aspect-square overflow-hidden bg-slate-100 dark:bg-slate-800"
+    >
+      <img
+        [src]="p.thumbnail"
+        [alt]="p.title"
+        appImgFallback
+        class="h-full w-full object-contain p-4 transition duration-300 group-hover:scale-105"
+      />
+    </a>
+
+    @if (p.discountPercentage >= 1) {
+      <span
+        class="absolute left-3 top-3 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold text-white"
+      >
+        -{{ p.discountPercentage | number: '1.0-0' }}%
+      </span>
+    }
+
+    <button
+      type="button"
+      (click)="toggleWishlist()"
+      class="absolute right-3 top-3 rounded-full bg-white/90 p-2 shadow transition hover:scale-110 dark:bg-slate-800/90"
+      [class.text-rose-500]="wishlist.has(p.id)"
+      [attr.aria-label]="'Sevimlilar: ' + p.title"
+    >
+      <app-icon name="heart" [size]="18" [filled]="wishlist.has(p.id)" />
+    </button>
+  </div>
+
+  <div class="flex flex-1 flex-col p-4">
+    <p class="text-xs uppercase tracking-wide text-slate-400">{{ p.brand ?? p.category }}</p>
+    <a
+      [routerLink]="['/products', p.id]"
+      class="mt-1 font-semibold leading-snug hover:text-brand-600"
+      [title]="p.title"
+    >
+      {{ p.title | truncate: 40 }}
+    </a>
+    <app-rating-stars class="mt-2" [rating]="p.rating" />
+
+    <div class="mt-auto flex items-end justify-between pt-4">
+      <div>
+        <p class="text-lg font-bold">
+          {{ p.price | discountPrice: p.discountPercentage | currency }}
+        </p>
+        @if (p.discountPercentage >= 1) {
+          <p class="text-xs text-slate-400 line-through">{{ p.price | currency }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn-primary !px-3"
+        (click)="addToCart()"
+        [disabled]="p.stock === 0"
+        [attr.aria-label]="'Savatga qo‘shish: ' + p.title"
+      >
+        <app-icon name="cart" [size]="18" />
+      </button>
+    </div>
+  </div>
+</article>

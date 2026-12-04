@@ -1,0 +1,131 @@
+<div class="container-page py-8">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-3xl font-bold">
+      {{
+        query().q
+          ? '“' + query().q + '” bo‘yicha natijalar'
+          : activeCategoryName() || 'Barcha mahsulotlar'
+      }}
+    </h1>
+    @if (state().data; as data) {
+      <p class="text-sm text-slate-500">{{ data.total }} ta mahsulot topildi</p>
+    }
+  </div>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
+    <!-- Sidebar: kategoriyalar -->
+    <aside class="hidden lg:block">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
+        Kategoriyalar
+      </h2>
+      <ul class="space-y-1">
+        <li>
+          <button
+            class="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
+            [class.font-semibold]="!query().category"
+            [class.text-brand-600]="!query().category"
+            (click)="selectCategory('')"
+          >
+            Barchasi
+          </button>
+        </li>
+        @for (c of categories(); track c.slug) {
+          <li>
+            <button
+              class="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
+              [class.font-semibold]="query().category === c.slug"
+              [class.text-brand-600]="query().category === c.slug"
+              (click)="selectCategory(c.slug)"
+            >
+              {{ c.name }}
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <div>
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <label class="relative flex-1">
+          <span class="sr-only">Qidirish</span>
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            ><app-icon name="search" [size]="18"
+          /></span>
+          <input
+            type="search"
+            class="input !pl-10"
+            placeholder="Mahsulot qidirish… (masalan: phone)"
+            [formControl]="searchControl"
+          />
+        </label>
+
+        <select
+          class="input sm:!w-48 lg:hidden"
+          [value]="query().category"
+          (change)="selectCategory($any($event.target).value)"
+          aria-label="Kategoriya"
+        >
+          <option value="">Barcha kategoriyalar</option>
+          @for (c of categories(); track c.slug) {
+            <option [value]="c.slug">{{ c.name }}</option>
+          }
+        </select>
+
+        <select
+          class="input sm:!w-52"
+          [value]="query().sort"
+          (change)="updateQuery({ sort: $any($event.target).value, page: 1 })"
+          aria-label="Saralash"
+        >
+          @for (o of sortOptions; track o.value) {
+            <option [value]="o.value">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Natijalar -->
+      <div class="mt-6">
+        @if (state().loading) {
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+            @for (s of skeletons; track $index) {
+              <app-skeleton-card />
+            }
+          </div>
+        } @else if (state().error) {
+          <app-empty-state
+            icon="close"
+            title="Xatolik yuz berdi"
+            description="Mahsulotlarni yuklab bo‘lmadi. Qaytadan urinib ko‘ring."
+          >
+            <button class="btn-primary" (click)="resetFilters()">Qayta yuklash</button>
+          </app-empty-state>
+        } @else if (state().data; as data) {
+          @if (data.products.length) {
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+              @for (p of data.products; track p.id) {
+                <app-product-card [product]="p" />
+              }
+            </div>
+            <div class="mt-10">
+              <app-pagination
+                [total]="data.total"
+                [limit]="data.limit || query().limit"
+                [page]="query().page"
+                (pageChange)="changePage($event)"
+              />
+            </div>
+          } @else {
+            <app-empty-state
+              icon="search"
+              title="Hech narsa topilmadi"
+              description="Boshqa so‘z bilan qidirib ko‘ring yoki filtrlarni tozalang."
+            >
+              <button class="btn-outline" (click)="resetFilters()">Filtrlarni tozalash</button>
+            </app-empty-state>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

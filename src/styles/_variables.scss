@@ -1,0 +1,12 @@
+// SCSS o'zgaruvchilar — Tailwind bilan birga ishlatish mumkinligini ko'rsatadi
+$radius-lg: 1rem;
+$transition-base: 200ms ease;
+$shimmer-light: #e2e8f0;
+$shimmer-highlight: #f1f5f9;
+$shimmer-dark: #1e293b;
+$shimmer-dark-highlight: #334155;
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+);

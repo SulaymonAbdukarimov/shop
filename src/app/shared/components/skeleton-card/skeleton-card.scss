@@ -1,0 +1,10 @@
+@use '../../../../styles/variables' as v;
+@use '../../../../styles/mixins' as m;
+
+.shimmer {
+  @include m.shimmer(v.$shimmer-light, v.$shimmer-highlight);
+
+  :host-context(.dark) & {
+    @include m.shimmer(v.$shimmer-dark, v.$shimmer-dark-highlight);
+  }
+}

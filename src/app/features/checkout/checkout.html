@@ -1,0 +1,232 @@
+<div class="container-page max-w-5xl py-8">
+  <h1 class="text-3xl font-bold">Buyurtmani rasmiylashtirish</h1>
+
+  @if (cart.isEmpty()) {
+    <p class="mt-6">
+      Savat bo‘sh.
+      <a routerLink="/products" class="font-semibold text-brand-600">Mahsulot tanlang</a>
+    </p>
+  } @else {
+    <!-- Stepper -->
+    <ol class="mt-8 flex items-center gap-2">
+      @for (s of steps; track s; let i = $index; let last = $last) {
+        <li class="flex items-center gap-2" [class.flex-1]="!last">
+          <span
+            class="grid h-8 w-8 place-items-center rounded-full text-sm font-bold"
+            [class]="
+              i < step()
+                ? 'bg-emerald-500 text-white'
+                : i === step()
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-slate-200 text-slate-500 dark:bg-slate-800'
+            "
+          >
+            @if (i < step()) {
+              <app-icon name="check" [size]="16" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="hidden text-sm font-medium sm:inline">{{ s }}</span>
+          @if (!last) {
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+          }
+        </li>
+      }
+    </ol>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="card p-6" novalidate>
+        @switch (step()) {
+          @case (0) {
+            <fieldset formGroupName="shipping" class="grid gap-4 sm:grid-cols-2">
+              <legend class="mb-4 text-lg font-bold">Yetkazish manzili</legend>
+              <label class="sm:col-span-2">
+                <span class="mb-1 block text-sm font-medium">To‘liq ism</span>
+                <input
+                  class="input"
+                  formControlName="fullName"
+                  autocomplete="name"
+                  [class.input-error]="
+                    shipping.controls.fullName.invalid && shipping.controls.fullName.touched
+                  "
+                />
+                <app-form-error [control]="shipping.controls.fullName" />
+              </label>
+              <label>
+                <span class="mb-1 block text-sm font-medium">Telefon</span>
+                <input
+                  class="input"
+                  formControlName="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  [class.input-error]="
+                    shipping.controls.phone.invalid && shipping.controls.phone.touched
+                  "
+                />
+                <app-form-error [control]="shipping.controls.phone" />
+              </label>
+              <label>
+                <span class="mb-1 block text-sm font-medium">Viloyat / shahar</span>
+                <select class="input" formControlName="city">
+                  @for (c of cities; track c) {
+                    <option [value]="c">{{ c }}</option>
+                  }
+                </select>
+              </label>
+              <label class="sm:col-span-2">
+                <span class="mb-1 block text-sm font-medium">Manzil</span>
+                <input
+                  class="input"
+                  formControlName="address"
+                  placeholder="Ko‘cha, uy, xonadon"
+                  [class.input-error]="
+                    shipping.controls.address.invalid && shipping.controls.address.touched
+                  "
+                />
+                <app-form-error [control]="shipping.controls.address" />
+              </label>
+              <label class="sm:col-span-2">
+                <span class="mb-1 flex justify-between text-sm font-medium"
+                  >Izoh (ixtiyoriy)
+                  <span class="text-xs text-slate-400">{{ commentLength() }}/200</span></span
+                >
+                <textarea class="input" rows="3" formControlName="comment"></textarea>
+                <app-form-error [control]="shipping.controls.comment" />
+              </label>
+            </fieldset>
+          }
+          @case (1) {
+            <fieldset formGroupName="payment" class="grid gap-4">
+              <legend class="mb-4 text-lg font-bold">To‘lov usuli</legend>
+              <div class="grid grid-cols-2 gap-3">
+                @for (m of paymentOptions; track m.value) {
+                  <label
+                    class="cursor-pointer rounded-xl border-2 p-4 text-sm font-semibold transition"
+                    [class]="
+                      paymentMethod() === m.value
+                        ? 'border-brand-600 bg-brand-50 dark:bg-slate-800'
+                        : 'border-slate-200 dark:border-slate-700'
+                    "
+                  >
+                    <input
+                      type="radio"
+                      class="sr-only"
+                      formControlName="method"
+                      [value]="m.value"
+                    />
+                    {{ m.label }}
+                  </label>
+                }
+              </div>
+              @if (paymentMethod() === 'card') {
+                <label>
+                  <span class="mb-1 block text-sm font-medium">Karta raqami</span>
+                  <input
+                    class="input font-mono"
+                    formControlName="cardNumber"
+                    inputmode="numeric"
+                    placeholder="4242 4242 4242 4242"
+                    autocomplete="cc-number"
+                  />
+                  <app-form-error [control]="payment.controls.cardNumber" />
+                </label>
+                <div class="grid grid-cols-2 gap-4">
+                  <label>
+                    <span class="mb-1 block text-sm font-medium">Amal qilish muddati</span>
+                    <input
+                      class="input font-mono"
+                      formControlName="expiry"
+                      placeholder="MM/YY"
+                      autocomplete="cc-exp"
+                    />
+                    <app-form-error [control]="payment.controls.expiry" />
+                  </label>
+                  <label>
+                    <span class="mb-1 block text-sm font-medium">CVV</span>
+                    <input
+                      class="input font-mono"
+                      formControlName="cvv"
+                      type="password"
+                      maxlength="3"
+                      inputmode="numeric"
+                      autocomplete="cc-csc"
+                    />
+                    <app-form-error [control]="payment.controls.cvv" />
+                  </label>
+                </div>
+                <p class="text-xs text-slate-500">
+                  Test uchun: 4242 4242 4242 4242 · 12/30 · 123 (haqiqiy to‘lov bo‘lmaydi)
+                </p>
+              } @else {
+                <p
+                  class="rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                >
+                  Kuryerga naqd pul bilan to‘laysiz.
+                </p>
+              }
+            </fieldset>
+          }
+          @case (2) {
+            @let s = shipping.getRawValue();
+            <h2 class="mb-4 text-lg font-bold">Tasdiqlash</h2>
+            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt class="text-slate-500">Qabul qiluvchi</dt>
+                <dd class="font-medium">{{ s.fullName }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">Telefon</dt>
+                <dd class="font-medium">{{ s.phone }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="text-slate-500">Manzil</dt>
+                <dd class="font-medium">{{ s.city }}, {{ s.address }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">To‘lov</dt>
+                <dd class="font-medium">
+                  {{ paymentMethod() === 'card' ? 'Karta ' + maskedCard() : 'Naqd' }}
+                </dd>
+              </div>
+            </dl>
+          }
+        }
+
+        <div class="mt-8 flex justify-between">
+          <button
+            type="button"
+            class="btn-outline"
+            (click)="back()"
+            [class.invisible]="step() === 0"
+          >
+            ← Orqaga
+          </button>
+          @if (step() < 2) {
+            <button type="button" class="btn-primary" (click)="next()">Davom etish →</button>
+          } @else {
+            <button type="submit" class="btn-primary" [disabled]="submitting()">
+              {{ submitting() ? 'Yuborilmoqda…' : 'Buyurtma berish' }}
+            </button>
+          }
+        </div>
+      </form>
+
+      <aside class="card h-fit p-6">
+        <h2 class="font-bold">Savat ({{ cart.count() }})</h2>
+        <ul class="mt-4 max-h-64 space-y-2 overflow-auto text-sm">
+          @for (i of cart.items(); track i.product.id) {
+            <li class="flex justify-between gap-2">
+              <span class="truncate">{{ i.quantity }} × {{ i.product.title }}</span>
+            </li>
+          }
+        </ul>
+        <div
+          class="mt-4 flex justify-between border-t border-slate-200 pt-4 font-bold dark:border-slate-700"
+        >
+          <span>Jami</span><span>{{ cart.total() | currency }}</span>
+        </div>
+      </aside>
+    </div>
+  }
+</div>
